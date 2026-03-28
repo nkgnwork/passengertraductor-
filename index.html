@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0704">
+<title>Traductor — Hotel Las Vicuñas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+/*══════════════════════════════════════════
+  HLV TRADUCTOR v10 — ALTIPLANO LUXURY
+  Push-to-talk · Turn-based · Dual screen
+  Based on Google Translate Conversation Mode
+══════════════════════════════════════════*/
+:root{
+  --bg:#0a0704;--sf:#100c08;--card:#1a130c;
+  --gold:#DDB888;--gold2:rgba(221,184,136,.5);--copper:#B8864E;
+  --cream:#FAF6F0;--c50:rgba(250,246,240,.5);--c20:rgba(250,246,240,.2);
+  --c10:rgba(250,246,240,.1);--c05:rgba(250,246,240,.05);--c03:rgba(250,246,240,.03);
+  --red:#D45;--green:#5A5;--blue:#58B;
+  --r:14px;
+  --ff:'Playfair Display',Georgia,serif;
+  --fu:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--fu);background:var(--bg);color:var(--cream);-webkit-font-smoothing:antialiased}
+button{font-family:var(--fu);cursor:pointer;border:none;background:none;color:var(--cream)}
+input,select{font-family:var(--fu);outline:none;color:var(--cream);background:none}
+::selection{background:var(--gold);color:var(--bg)}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-thumb{background:rgba(221,184,136,.15);border-radius:2px}
+
+/* ═══ IDLE SCREENSAVER ═══ */
+.idle{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;cursor:pointer}
+.idle.on{display:flex}
+.idle-bg{position:absolute;inset:0}
+.idle-bg .sl{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;background-size:cover;background-position:center}
+.idle-bg .sl.on{opacity:1}
+.idle-bg .dim{position:absolute;inset:0;background:rgba(10,7,4,.5);z-index:1}
+.idle-z{position:relative;z-index:2;text-align:center}
+.idle-z h1{font-family:var(--ff);font-size:clamp(2.5rem,7vw,5rem);font-weight:400;color:var(--c50);letter-spacing:.03em;text-shadow:0 4px 30px rgba(0,0,0,.5)}
+.idle-z h1 b{font-weight:700;color:var(--gold)}
+.idle-z .bar{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:14px auto}
+.idle-z .sub{color:var(--c20);letter-spacing:.2em;text-transform:uppercase;font-size:clamp(.7rem,1.5vw,.95rem)}
+.idle-z .phone{color:var(--gold);font-size:clamp(1rem,2.5vw,1.4rem);margin-top:20px;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.idle-z .welcome{font-family:var(--ff);font-style:italic;color:var(--c10);font-size:clamp(.85rem,2vw,1.2rem);margin-top:24px;line-height:2.2}
+.idle-z .hint{color:rgba(250,246,240,.08);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;margin-top:30px;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.1}50%{opacity:.35}}
+
+/* ═══ MAIN APP ═══ */
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+
+/* Top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--c05);flex-shrink:0;background:var(--sf)}
+.top-l{display:flex;align-items:center;gap:8px}
+.top-l h2{font-family:var(--ff);font-size:.95rem;font-weight:400;color:var(--c50)}
+.top-l h2 b{font-weight:600;color:var(--gold)}
+.top-r{display:flex;gap:4px}
+.top-btn{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:.85rem;background:var(--c03);transition:background .15s}
+.top-btn:hover{background:var(--c05)}
+
+/* Language pills */
+.langs{display:flex;gap:0;border-bottom:1px solid var(--c05);flex-shrink:0;background:var(--sf);overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lang{flex:0 0 auto;padding:9px 12px;text-align:center;font-size:.72rem;font-weight:500;letter-spacing:.05em;color:var(--c20);border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.lang.on{color:var(--gold);border-bottom-color:var(--gold);background:rgba(221,184,136,.03)}
+.lang:hover:not(.on){color:var(--c50)}
+
+/* Chat area */
+.chat{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.chat-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--c10);text-align:center}
+.chat-empty-ico{font-size:2.2rem;opacity:.3}
+.chat-empty p{font-size:.82rem;max-width:280px;line-height:1.6}
+.chat-empty .quicks{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px;max-width:360px}
+.quick{padding:5px 12px;border-radius:16px;font-size:.68rem;background:rgba(221,184,136,.05);border:1px solid rgba(221,184,136,.08);color:var(--gold2);transition:all .15s}
+.quick:hover{background:rgba(221,184,136,.12);color:var(--gold)}
+
+/* Messages */
+.msg{max-width:82%;animation:fadeUp .25s ease}
+.msg-r{align-self:flex-end}
+.msg-g{align-self:flex-start}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg-lbl{font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;padding:0 2px}
+.msg-r .msg-lbl{color:var(--gold2);text-align:right}
+.msg-g .msg-lbl{color:var(--copper)}
+.msg-bx{padding:10px 14px;border-radius:var(--r);line-height:1.5;font-size:.88rem}
+.msg-r .msg-bx{background:rgba(221,184,136,.06);border:1px solid rgba(221,184,136,.08);border-bottom-right-radius:3px}
+.msg-g .msg-bx{background:var(--c03);border:1px solid var(--c05);border-bottom-left-radius:3px}
+.msg-src{font-weight:500}
+.msg-dst{color:var(--c50);font-style:italic;margin-top:3px;font-size:.82rem}
+.msg-dst .sp{cursor:pointer;opacity:.4;transition:opacity .15s;margin-left:4px}
+.msg-dst .sp:hover{opacity:1}
+
+/* ═══ STATUS BAR ═══ */
+.sbar{padding:6px 16px;font-size:.72rem;text-align:center;flex-shrink:0;transition:all .2s;min-height:28px}
+.sbar.hidden{opacity:0;min-height:0;padding:0 16px}
+.sbar.recording{color:var(--red);background:rgba(221,68,85,.05)}
+.sbar.translating{color:var(--gold);background:rgba(221,184,136,.03)}
+.sbar.speaking{color:var(--copper);background:rgba(184,134,78,.05)}
+.loading-dots::after{content:'';animation:ldots 1.5s infinite}
+@keyframes ldots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}100%{content:''}}
+
+/* Direction indicator for text input */
+.dir-tag{font-size:.58rem;color:var(--c20);text-align:center;margin-bottom:4px;letter-spacing:.06em}
+
+/* ═══ CONTROL PANEL (push-to-talk) ═══ */
+.ctrl{flex-shrink:0;padding:12px 16px 16px;border-top:1px solid var(--c05);background:var(--sf)}
+.ctrl-row{display:flex;gap:8px;align-items:stretch}
+
+/* Big mic buttons — the core UI */
+.mic-big{flex:1;padding:14px 10px;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;gap:4px;transition:all .2s;border:1px solid var(--c05);background:var(--c03)}
+.mic-big:active:not(:disabled){transform:scale(.97)}
+.mic-big:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.mic-big .mic-ico{font-size:1.5rem;transition:all .2s}
+.mic-big .mic-lbl{font-size:.65rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--c20);transition:color .2s}
+
+.mic-big.rec-btn{border-color:rgba(221,184,136,.12)}
+.mic-big.rec-btn:hover{background:rgba(221,184,136,.06)}
+.mic-big.rec-btn.active{background:rgba(221,68,85,.08);border-color:rgba(221,68,85,.3);animation:recPulse 1.5s infinite}
+.mic-big.rec-btn.active .mic-lbl{color:var(--red)}
+
+.mic-big.guest-btn{border-color:rgba(88,136,187,.12)}
+.mic-big.guest-btn:hover{background:rgba(88,136,187,.06)}
+.mic-big.guest-btn.active{background:rgba(88,136,187,.08);border-color:rgba(88,136,187,.3);animation:recPulse 1.5s infinite}
+.mic-big.guest-btn.active .mic-lbl{color:var(--blue)}
+
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(221,68,85,.15)}50%{box-shadow:0 0 0 8px rgba(221,68,85,0)}}
+
+/* Text input row */
+.txt-row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.txt-in{flex:1;padding:8px 14px;border-radius:20px;background:var(--c03);border:1px solid var(--c05);font-size:.82rem;transition:border-color .2s}
+.txt-in::placeholder{color:var(--c10)}
+.txt-in:focus{border-color:rgba(221,184,136,.2)}
+.send-btn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold),var(--copper));color:var(--bg);font-weight:700;font-size:.85rem;transition:opacity .15s}
+.send-btn:disabled{opacity:.15}
+
+/* ═══ GUEST SCREEN ═══ */
+.guest{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;overflow:hidden}
+.guest.on{display:flex}
+.guest-bg{position:absolute;inset:0}
+.guest-bg .sl{position:absolute;inset:0;opacity:0;transition:opacity 2.5s;background-size:cover;background-position:center}
+.guest-bg .sl.on{opacity:1}
+.guest-bg .dim{position:absolute;inset:0;background:rgba(10,7,4,.5)}
+.guest-z{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-bottom:100px}
+
+/* Guest idle */
+.g-idle{text-align:center;animation:fadeUp .8s ease}
+.g-idle h1{font-family:var(--ff);font-size:clamp(2rem,5.5vw,4rem);font-weight:400;color:var(--c50);text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.g-idle h1 b{font-weight:700;color:var(--gold)}
+.g-idle .bar{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:12px auto}
+.g-idle .sub{color:var(--c20);letter-spacing:.18em;text-transform:uppercase;font-size:clamp(.7rem,1.4vw,.9rem)}
+.g-idle .phone{color:var(--gold);font-size:clamp(.9rem,2.2vw,1.3rem);margin-top:16px}
+.g-idle .welcome{font-family:var(--ff);font-style:italic;color:var(--c10);font-size:clamp(.8rem,2vw,1.1rem);margin-top:20px;line-height:2.2}
+
+/* Guest live translation */
+.g-live{display:none;text-align:center;max-width:900px;animation:fadeUp .4s ease}
+.g-live.on{display:block}
+.g-live .gl-who{font-size:clamp(.6rem,1.2vw,.8rem);letter-spacing:.2em;text-transform:uppercase;color:var(--copper);margin-bottom:12px}
+.g-live .gl-src{font-family:var(--ff);font-size:clamp(1.4rem,4vw,2.8rem);font-weight:400;line-height:1.4;color:var(--cream);text-shadow:0 3px 16px rgba(0,0,0,.4);margin-bottom:16px}
+.g-live .gl-bar{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 16px}
+.g-live .gl-dst{font-family:var(--ff);font-size:clamp(1.8rem,5vw,3.8rem);font-weight:700;line-height:1.3;color:var(--gold);text-shadow:0 3px 20px rgba(221,184,136,.2)}
+.g-live .gl-info{font-size:clamp(.55rem,.9vw,.68rem);color:var(--c10);letter-spacing:.1em;text-transform:uppercase;margin-top:12px}
+
+/* Guest respond button */
+.g-respond{position:fixed;bottom:0;left:0;right:0;z-index:12;padding:16px 24px;text-align:center;background:linear-gradient(0deg,rgba(10,7,4,.95),rgba(10,7,4,.3))}
+.g-respond .g-mic{padding:14px 32px;border-radius:28px;font-size:.9rem;font-weight:500;display:inline-flex;align-items:center;gap:8px;transition:all .2s;border:1px solid rgba(88,136,187,.2);background:rgba(88,136,187,.08);color:var(--cream)}
+.g-respond .g-mic:hover{background:rgba(88,136,187,.15);border-color:rgba(88,136,187,.35)}
+.g-respond .g-mic.active{background:rgba(221,68,85,.1);border-color:rgba(221,68,85,.3);animation:recPulse 1.5s infinite}
+.g-respond .g-hint{font-size:.6rem;color:var(--c10);margin-top:6px;letter-spacing:.08em}
+.g-respond .g-state{font-size:.7rem;color:var(--copper);margin-top:4px;min-height:18px}
+
+/* Guest history */
+.g-log{position:fixed;bottom:70px;left:0;right:0;max-height:18vh;overflow-y:auto;padding:8px 24px;display:none;flex-direction:column;gap:3px;z-index:11}
+.g-log.on{display:flex}
+.g-log-item{font-size:clamp(.55rem,.8vw,.68rem);color:var(--c10);padding:2px 0}
+.g-log-item em{color:var(--c20);font-style:normal}
+
+body.gm .app{display:none}
+body:not(.gm) .guest{display:none!important}
+
+/* ═══ MODAL ═══ */
+.mo-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:none;place-items:center}
+.mo-bg.on{display:grid}
+.mo{background:var(--card);border:1px solid rgba(221,184,136,.1);border-radius:var(--r);padding:24px;width:min(380px,90vw);position:relative}
+.mo h3{font-family:var(--ff);font-size:1.3rem;color:var(--gold);margin-bottom:14px}
+.mo-x{position:absolute;top:10px;right:12px;font-size:1rem;color:var(--c20)}
+.mo label{display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c20);margin:10px 0 3px}
+.mo input{width:100%;padding:9px 12px;border-radius:8px;background:var(--c05);border:1px solid var(--c05);font-size:.82rem;margin-bottom:4px}
+.mo .note{font-size:.58rem;color:var(--c10);margin-bottom:6px}
+.mo-save{width:100%;padding:10px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--copper));color:var(--bg);font-weight:600;font-size:.82rem;margin-top:8px}
+.mo-del{width:100%;padding:8px;border-radius:8px;background:rgba(221,68,85,.08);border:1px solid rgba(221,68,85,.15);color:var(--red);font-size:.72rem;margin-top:6px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:8px;background:var(--card);border:1px solid rgba(221,184,136,.1);font-size:.78rem;z-index:200;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ═══ IDLE SCREENSAVER ═══ -->
+<div class="idle" id="idle" onclick="wake()">
+<div class="idle-bg" id="idleBg">
+  <div class="sl on" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Payachatas_amanecer.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Lago_Chungara_01.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Parque_Nacional_Lauca_-_Flickr_-_jaimep.araya.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Volcan_Parinacota_%2B_CotaCotani_lakes.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chile_lauca_parinacota2.jpg?width=1920')"></div>
+  <div class="dim"></div>
+</div>
+<div class="idle-z">
+  <h1><b>Hotel Las Vicuñas</b></h1>
+  <div class="bar"></div>
+  <div class="sub">Putre · Altiplano Chileno · 3.500 m</div>
+  <div class="phone">📞 +56 9 5381 1481</div>
+  <div class="welcome">Bienvenido · Welcome · Bienvenue<br>Willkommen · Bem-vindo · ようこそ · 欢迎</div>
+  <div class="hint">Toque para usar el traductor · Tap to use translator</div>
+</div>
+</div>
+
+<!-- ═══ RECEPTION SCREEN ═══ -->
+<div class="app" id="app">
+  <div class="top">
+    <div class="top-l"><h2><b>Las Vicuñas</b> Traductor</h2></div>
+    <div class="top-r"><button class="top-btn" onclick="clearChat()" title="Limpiar chat">🗑</button><button class="top-btn" onclick="openSettings()">⚙</button></div>
+  </div>
+  <div class="langs" id="langs"></div>
+  <div class="chat" id="chat">
+    <div class="chat-empty" id="chatEmpty">
+      <div class="chat-empty-ico">💬</div>
+      <p>Presione el botón de su lado para hablar.<br>Push-to-talk: como un walkie-talkie.</p>
+      <div class="quicks" id="quicks"></div>
+    </div>
+  </div>
+  <div class="sbar hidden" id="sbar"></div>
+  <div class="ctrl">
+    <div class="ctrl-row">
+      <button class="mic-big rec-btn" id="recBtn" onclick="recTalk('r')">
+        <span class="mic-ico">🏨</span>
+        <span class="mic-lbl">Recepción</span>
+      </button>
+      <button class="mic-big guest-btn" id="guestBtn" onclick="recTalk('g')">
+        <span class="mic-ico">🧳</span>
+        <span class="mic-lbl" id="guestBtnLbl">Huésped</span>
+      </button>
+    </div>
+    <div class="txt-row">
+      <div class="dir-tag" id="dirTag">🏨 Español → <span id="dirLang">English</span></div>
+    </div>
+    <div class="txt-row">
+      <input class="txt-in" id="txtIn" placeholder="O escriba aquí…" autocomplete="off">
+      <button class="send-btn" id="sendBtn" onclick="sendTyped()" disabled>➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GUEST / PASSENGER SCREEN ═══ -->
+<div class="guest" id="guest">
+<div class="guest-bg" id="guestBg">
+  <div class="sl on" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Payachatas_amanecer.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Lago_Chungara_01.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Volcan_Parinacota_%2B_CotaCotani_lakes.jpg?width=1920')"></div>
+  <div class="sl" style="background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Chile_lauca_parinacota2.jpg?width=1920')"></div>
+  <div class="dim"></div>
+</div>
+<div class="guest-z">
+  <div class="g-idle" id="gIdle">
+    <h1><b>Hotel Las Vicuñas</b></h1>
+    <div class="bar"></div>
+    <div class="sub">Putre · Arica y Parinacota</div>
+    <div class="phone">📞 +56 9 5381 1481</div>
+    <div class="welcome">Bienvenido · Welcome · Bienvenue<br>Willkommen · Bem-vindo · ようこそ · 欢迎</div>
+  </div>
+  <div class="g-live" id="gLive">
+    <div class="gl-who" id="glWho"></div>
+    <div class="gl-src" id="glSrc"></div>
+    <div class="gl-bar"></div>
+    <div class="gl-dst" id="glDst"></div>
+    <div class="gl-info" id="glInfo"></div>
+  </div>
+</div>
+<div class="g-log" id="gLog"></div>
+<div class="g-respond" id="gRespond">
+  <button class="g-mic" id="gMic" onclick="guestTalk()">🎤 <span id="gMicLbl">Tap to speak · Toque para hablar</span></button>
+  <div class="g-state" id="gState"></div>
+  <div class="g-hint">Real-time translator · Traductor en tiempo real</div>
+</div>
+</div>
+
+<!-- ═══ SETTINGS ═══ -->
+<div class="mo-bg" id="moBg">
+<div class="mo">
+  <button class="mo-x" onclick="closeMo()">✕</button>
+  <h3>Configuración</h3>
+  <label>API Key de Anthropic</label>
+  <input type="password" id="kIn" placeholder="sk-ant-...">
+  <div class="note">Se guarda solo en este navegador.</div>
+  <label>Velocidad de voz</label>
+  <input type="range" id="spIn" min="0.7" max="2" step="0.1" value="1.2" style="accent-color:var(--gold)" oninput="document.getElementById('spLbl').textContent=this.value+'x'">
+  <div class="note" id="spLbl">1.2x</div>
+  <label>Reposo (segundos sin uso)</label>
+  <input type="number" id="idIn" min="30" max="600" value="90" style="max-width:100px">
+  <button class="mo-save" onclick="saveMo()">Guardar</button>
+  <button class="mo-del" onclick="clearAll()">🗑 Borrar todo</button>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+/*══════════════════════════════════════════
+  HLV TRADUCTOR v10 — PUSH-TO-TALK
+  
+  Architecture based on:
+  - Google Translate Conversation Mode (turn-based, manual mic buttons)
+  - SayHi (clean 2-button interface)
+  - Timekettle (consecutive interpretation)
+  
+  KEY PRINCIPLE: Mic and TTS NEVER overlap.
+  User presses button → records → auto-stops → translates → speaks → done.
+  
+  States: READY | RECORDING | TRANSLATING | SPEAKING
+  
+  Dual screen: reception URL / passenger URL?screen=guest
+  Sync: BroadcastChannel
+══════════════════════════════════════════*/
+
+const LL=[
+  {c:'en',f:'🇬🇧',n:'English',s:'en-US'},
+  {c:'fr',f:'🇫🇷',n:'Français',s:'fr-FR'},
+  {c:'de',f:'🇩🇪',n:'Deutsch',s:'de-DE'},
+  {c:'pt',f:'🇧🇷',n:'Português',s:'pt-BR'},
+  {c:'ja',f:'🇯🇵',n:'日本語',s:'ja-JP'},
+  {c:'zh',f:'🇨🇳',n:'中文',s:'zh-CN'},
+  {c:'ko',f:'🇰🇷',n:'한국어',s:'ko-KR'}
+];
+const QR=['¿A qué hora es el desayuno?','La clave WiFi es…','¿Cómo se siente con la altura?','Le cuento sobre los tours','El checkout es a las 12:00'];
+const QG=['What time is breakfast?','Is there WiFi?','Where can I see vicuñas?','Do you have tours?'];
+
+const isGuest=new URLSearchParams(location.search).get('screen')==='guest';
+let key=localStorage.getItem('hlv_k')||'';
+let lang=LL[0];
+let speed=parseFloat(localStorage.getItem('hlv_sp')||'1.2');
+let idleSec=parseInt(localStorage.getItem('hlv_idle')||'90');
+let vc={};
+let STATE='ready'; // ready|recording|translating|speaking
+let rec=null;
+let currentSide=null; // 'r' or 'g'
+let ch=null;
+let idleT=null;
+let guestHideT=null; // separate timer for guest translation auto-hide
+
+// ═══ INIT ═══
+document.addEventListener('DOMContentLoaded',()=>{
+  initSync();
+  if(isGuest){
+    document.body.classList.add('gm');
+    document.getElementById('guest').classList.add('on');
+    slides(document.getElementById('guestBg'));
+    loadVoices(); // Load voices for guest TTS quality
+  } else {
+    mkLangs();
+    mkQuicks();
+    bindTxt();
+    loadVoices();
+    if(!key) setTimeout(openSettings,400);
+  }
+  resetIdle();
+  slides(document.getElementById('idleBg'));
+  ['click','keydown','touchstart'].forEach(e=>document.addEventListener(e,()=>{resetIdle();wake();}));
+});
+
+// ═══ SYNC ═══
+function initSync(){
+  try{
+    ch=new BroadcastChannel('hlv10');
+    ch.onmessage=e=>{
+      const d=e.data;
+      if(d.t==='msg'&&isGuest) showGuestMsg(d);
+      if(d.t==='msg'&&!isGuest){
+        // Show guest's translation in reception chat
+        const who=d.who==='RECEPCIÓN'?'r':'g';
+        addMsg(who,d.src);
+        finishMsg(d.dst,d.toC);
+      }
+      if(d.t==='state'&&isGuest) showGuestState(d.state,d.label);
+      if(d.t==='guestRec'&&!isGuest) recTalk('g');
+      // Handle guest-initiated text translation (guest recorded, sends text to reception to translate)
+      if(d.t==='guestText'&&!isGuest&&key){
+        // Set language from guest's selection
+        const gLang=LL.find(l=>l.c===d.lang);
+        if(gLang) lang=gLang;
+        processText(d.text,'g');
+      }
+    };
+  }catch(er){
+    window.addEventListener('storage',ev=>{
+      if(ev.key==='hlv_s10'&&isGuest){
+        try{const d=JSON.parse(ev.newValue);if(d.t==='msg')showGuestMsg(d);}catch(e){}
+      }
+    });
+  }
+}
+function emit(d){try{if(ch)ch.postMessage(d);}catch(e){}
+  localStorage.setItem('hlv_s10',JSON.stringify({...d,_:Date.now()}));}
+
+// ═══ SLIDES ═══
+function slides(c){
+  if(!c)return;
+  const s=c.querySelectorAll('.sl:not(.dim)');
+  if(s.length<2)return;
+  let i=0;
+  setInterval(()=>{s[i].classList.remove('on');i=(i+1)%s.length;s[i].classList.add('on');},7000);
+}
+
+// ═══ IDLE ═══
+function resetIdle(){clearTimeout(idleT);idleT=setTimeout(goIdle,idleSec*1000);}
+function goIdle(){
+  kill();
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  STATE='ready';resetBtns();setSbar('hidden','');
+  if(!isGuest) document.getElementById('idle').classList.add('on');
+  // On guest screen, return to idle view
+  if(isGuest){
+    document.getElementById('gIdle').style.display='';
+    document.getElementById('gLive').classList.remove('on');
+    document.getElementById('gState').textContent='';
+  }
+}
+function wake(){
+  const el=document.getElementById('idle');
+  if(el&&el.classList.contains('on')){el.classList.remove('on');resetIdle();}
+}
+
+// ═══ LANGS ═══
+function mkLangs(){
+  document.getElementById('langs').innerHTML=LL.map((l,i)=>
+    '<button class="lang'+(i===0?' on':'')+'" onclick="pickLang('+i+')">'+l.f+' '+l.n+'</button>'
+  ).join('');
+  document.getElementById('guestBtnLbl').textContent=lang.n;
+  updateDir();
+}
+function pickLang(i){
+  lang=LL[i];
+  document.querySelectorAll('.lang').forEach((b,j)=>b.classList.toggle('on',j===i));
+  document.getElementById('guestBtnLbl').textContent=lang.n;
+  updateDir();
+}
+function updateDir(){
+  const el=document.getElementById('dirLang');
+  const tag=document.getElementById('dirTag');
+  if(!el||!tag)return;
+  const side=currentSide||'r';
+  if(side==='r'){
+    tag.innerHTML='🏨 Español → <span id="dirLang">'+lang.n+'</span>';
+  } else {
+    tag.innerHTML='🧳 '+lang.n+' → <span id="dirLang">Español</span>';
+  }
+}
+
+// ═══ QUICKS ═══
+function mkQuicks(){
+  const row=document.getElementById('quicks');
+  row.innerHTML=
+    '<div style="width:100%;font-size:.55rem;color:var(--gold2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px">🏨 Recepción</div>'+
+    QR.map(q=>'<button class="quick" onclick="useQ(this,\'r\')">'+q+'</button>').join('')+
+    '<div style="width:100%;font-size:.55rem;color:rgba(88,136,187,.5);letter-spacing:.1em;text-transform:uppercase;margin-top:6px;margin-bottom:2px">🧳 Huésped</div>'+
+    QG.map(q=>'<button class="quick" onclick="useQ(this,\'g\')" style="border-color:rgba(88,136,187,.1);color:rgba(88,136,187,.5)">'+q+'</button>').join('');
+}
+function useQ(btn,side){
+  document.getElementById('txtIn').value=btn.textContent;
+  currentSide=side;
+  updateDir();
+  sendTyped();
+}
+
+// ═══ TEXT INPUT ═══
+function bindTxt(){
+  const f=document.getElementById('txtIn'),b=document.getElementById('sendBtn');
+  f.addEventListener('input',()=>b.disabled=!f.value.trim());
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendTyped();}});
+}
+function sendTyped(){
+  const text=document.getElementById('txtIn').value.trim();
+  if(!text)return;
+  if(STATE!=='ready')return;
+  kill(); // stop any mic
+  document.getElementById('txtIn').value='';
+  document.getElementById('sendBtn').disabled=true;
+  // Default to reception→guest (most common use case for text input)
+  if(!currentSide) currentSide='r';
+  processText(text,currentSide);
+}
+
+// ══════════════════════════════════
+// PUSH-TO-TALK — Core interaction
+// ══════════════════════════════════
+function recTalk(side){
+  // If currently recording same side, toggle off
+  if(STATE==='recording'&&currentSide===side){kill();STATE='ready';setSbar('hidden','');resetBtns();disableBtns(false);return;}
+  // If speaking, cancel TTS and wait for promise to resolve
+  if(STATE==='speaking'){
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    // Debounce: prevent multiple pending retries
+    if(recTalk._pending) return;
+    recTalk._pending=true;
+    setTimeout(()=>{recTalk._pending=false;recTalk(side);},250);
+    return;
+  }
+  // If translating, ignore
+  if(STATE==='translating')return;
+  // If not ready, ignore
+  if(STATE!=='ready')return;
+  
+  if(!key&&!isGuest){openSettings();toast('Ingrese API Key primero');return;}
+  
+  currentSide=side;
+  STATE='recording';
+  resetIdle();
+  updateDir();
+  
+  // Update buttons — highlight active, disable the other
+  resetBtns();
+  disableBtns(true);
+  const btnId=side==='r'?'recBtn':'guestBtn';
+  const btn=document.getElementById(btnId);
+  if(btn){btn.classList.add('active');btn.disabled=false;}
+  
+  const recLang=side==='r'?'es-CL':lang.s;
+  setSbar('recording','🎤 '+(side==='r'?'Escuchando recepción…':'Listening '+lang.n+'…'));
+  emit({t:'state',state:'recording',label:side==='r'?'Reception is speaking…':'Guest is speaking…'});
+  
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Usa Chrome para voz');STATE='ready';resetBtns();disableBtns(false);return;}
+  
+  kill(); // clean any leftover
+  rec=new SR();
+  rec.continuous=false;
+  rec.interimResults=true;
+  rec.lang=recLang;
+  rec.maxAlternatives=1;
+  
+  let captured='';
+  
+  rec.onresult=e=>{
+    let fin='',interim='';
+    for(let i=0;i<e.results.length;i++){
+      if(e.results[i].isFinal) fin+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    if(fin) captured=fin;
+    // Show interim in text field (reception only)
+    if(!isGuest){
+      document.getElementById('txtIn').value=interim||fin;
+    }
+  };
+  
+  rec.onend=()=>{
+    rec=null;
+    resetBtns();
+    if(captured&&STATE==='recording'){
+      // Clear text input before processing
+      if(!isGuest) document.getElementById('txtIn').value='';
+      processText(captured,side);
+    } else {
+      STATE='ready';
+      setSbar('hidden','');
+      disableBtns(false);
+      emit({t:'state',state:'ready',label:''});
+      // Clear leftover interim text
+      if(!isGuest) document.getElementById('txtIn').value='';
+    }
+  };
+  
+  rec.onerror=e=>{
+    rec=null;resetBtns();STATE='ready';setSbar('hidden','');disableBtns(false);
+    if(e.error==='not-allowed') toast('Permiso de micrófono denegado');
+    if(!isGuest) document.getElementById('txtIn').value='';
+  };
+  
+  try{rec.start();}catch(e){STATE='ready';resetBtns();setSbar('hidden','');disableBtns(false);}
+}
+
+function kill(){
+  try{if(rec){rec.onend=null;rec.onerror=null;rec.onresult=null;rec.abort();}}catch(e){}
+  rec=null;
+}
+
+function resetBtns(){
+  document.querySelectorAll('.mic-big').forEach(b=>b.classList.remove('active'));
+  if(isGuest){
+    const gm=document.getElementById('gMic');
+    if(gm)gm.classList.remove('active');
+  }
+}
+
+function disableBtns(disabled){
+  document.querySelectorAll('.mic-big').forEach(b=>b.disabled=disabled);
+}
+
+function setSbar(cls,txt){
+  const el=document.getElementById('sbar');
+  if(!el)return;
+  el.className='sbar '+cls;
+  el.innerHTML=txt; // innerHTML for loading-dots span support
+}
+
+// ══════════════════════════════════
+// PROCESS TEXT → TRANSLATE → SPEAK
+// ══════════════════════════════════
+async function processText(text,side){
+  if(!key){toast('API Key necesaria');STATE='ready';disableBtns(false);return;}
+  STATE='translating';
+  resetIdle();
+  disableBtns(true);
+  
+  const fromL=side==='r'?'Español':lang.n;
+  const toL=side==='r'?lang.n:'Español';
+  const fromC=side==='r'?'es':lang.c;
+  const toC=side==='r'?lang.c:'es';
+  const who=side==='r'?'r':'g';
+  
+  setSbar('translating','⏳ Traduciendo<span class="loading-dots"></span>');
+  emit({t:'state',state:'translating',label:'Translating…'});
+  
+  // Add to chat (reception only — guest screen doesn't have chat DOM)
+  if(!isGuest) addMsg(who,text);
+  
+  try{
+    const tr=await translate(text,fromL,toL);
+    if(!isGuest) finishMsg(tr,toC);
+    
+    // Broadcast to guest
+    emit({t:'msg',who:who==='r'?'RECEPCIÓN':'HUÉSPED',src:text,dst:tr,fromL,toL,fromC,toC});
+    
+    // TTS: ALWAYS play on reception regardless of side
+    // With push-to-talk, mic is OFF during TTS — no feedback risk
+    // Guest screen also plays independently via showGuestMsg
+    if(!isGuest){
+      STATE='speaking';
+      setSbar('speaking','🔊 '+toL+'…');
+      emit({t:'state',state:'speaking',label:'Playing translation…'});
+      await speakAsync(tr,toC);
+    } else {
+      // Guest translated with own key — show result directly
+      showGuestMsg({who:who==='r'?'RECEPCIÓN':'HUÉSPED',src:text,dst:tr,fromL,toL,fromC,toC});
+    }
+    
+    STATE='ready';
+    setSbar('hidden','');
+    disableBtns(false);
+    emit({t:'state',state:'ready',label:''});
+    // Clear guest state indicator
+    if(isGuest){
+      document.getElementById('gState').textContent='';
+      document.getElementById('gMicLbl').textContent='Tap to speak · Toque para hablar';
+    }
+    
+  }catch(err){
+    STATE='ready';
+    setSbar('hidden','');
+    disableBtns(false);
+    emit({t:'state',state:'ready',label:''});
+    toast(err.message||'Error');
+    if(isGuest){
+      document.getElementById('gState').textContent='Error: '+(err.message||'');
+      setTimeout(()=>{document.getElementById('gState').textContent='';},3000);
+    }
+  }
+}
+
+async function translate(text,from,to){
+  let r;
+  try{
+    r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:300,
+        system:'Translator for Hotel Las Vicuñas, boutique hotel in Putre, Chile (Altiplano, 3500m). Translate naturally with hospitality warmth. Reply ONLY with the translation, no quotes or explanations.',
+        messages:[{role:'user',content:'Translate from '+from+' to '+to+':\n\n'+text}]
+      })
+    });
+  }catch(netErr){
+    throw new Error('Sin conexión a internet');
+  }
+  if(!r.ok){
+    const e=await r.json().catch(()=>({}));
+    if(r.status===401)throw new Error('API Key inválida o revocada');
+    if(r.status===429)throw new Error('Límite de requests excedido. Espere un momento.');
+    if(r.status===529)throw new Error('API sobrecargada. Reintente.');
+    throw new Error(e.error?.message||'Error HTTP '+r.status);
+  }
+  const data=await r.json().catch(()=>null);
+  if(!data||!data.content||!data.content[0]||!data.content[0].text){
+    throw new Error('Respuesta inesperada de la API');
+  }
+  return data.content[0].text.trim();
+}
+
+// ═══ CHAT ═══
+function addMsg(who,text){
+  const c=document.getElementById('chat');
+  const e=document.getElementById('chatEmpty');
+  if(e)e.remove();
+  const d=document.createElement('div');d.className='msg msg-'+who;
+  d.innerHTML='<div class="msg-lbl">'+(who==='r'?'🏨 RECEPCIÓN':'🧳 HUÉSPED')+'</div><div class="msg-bx"><div class="msg-src">'+esc(text)+'</div><div class="msg-dst" id="pDst">…</div></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function finishMsg(tr,targetLangCode){
+  const el=document.getElementById('pDst');
+  if(el){el.id='';el.innerHTML=esc(tr)+' <span class="sp" data-lc="'+(targetLangCode||lang.c)+'" onclick="replay(this)">🔊</span>';}
+}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function clearChat(){
+  if(STATE!=='ready')return;
+  const c=document.getElementById('chat');
+  c.innerHTML='<div class="chat-empty" id="chatEmpty"><div class="chat-empty-ico">💬</div><p>Presione el botón de su lado para hablar.<br>Push-to-talk: como un walkie-talkie.</p><div class="quicks" id="quicks"></div></div>';
+  mkQuicks();
+  toast('Chat limpiado');
+}
+
+// ═══ TTS — Promise-based, no overlap ═══
+function loadVoices(){
+  const load=()=>{
+    const voices=speechSynthesis.getVoices();
+    if(!voices.length)return;
+    ['es','en','fr','de','pt','ja','zh','ko'].forEach(code=>{
+      const m=voices.filter(v=>v.lang.startsWith(code));
+      if(!m.length)return;
+      const g=m.filter(v=>/google/i.test(v.name));
+      const o=m.filter(v=>!v.localService);
+      const ms=m.filter(v=>/microsoft/i.test(v.name));
+      vc[code]=g[0]||o[0]||ms[0]||m[0];
+    });
+  };
+  load();
+  speechSynthesis.onvoiceschanged=load;
+}
+
+function speakAsync(text,langCode){
+  return new Promise((resolve)=>{
+    if(!('speechSynthesis' in window)){resolve();return;}
+    speechSynthesis.cancel();
+    
+    // Chrome bug workaround: speechSynthesis can get stuck in 'pending' state
+    // Force resume if paused
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=speed;u.pitch=1;
+    if(vc[langCode])u.voice=vc[langCode];
+    u.lang=langCode;
+    
+    let resolved=false;
+    const done=()=>{if(!resolved){resolved=true;resolve();}};
+    
+    // Safety timeout (Chrome TTS hang bug — onend sometimes never fires)
+    const safety=setTimeout(()=>{speechSynthesis.cancel();done();},Math.max(text.length*200,8000));
+    
+    // Chrome bug: check if TTS finished without firing onend
+    // Delay 600ms before checking — TTS needs time to start speaking
+    let checker;
+    setTimeout(()=>{
+      checker=setInterval(()=>{
+        if(!speechSynthesis.speaking&&!speechSynthesis.pending){
+          clearInterval(checker);clearTimeout(safety);done();
+        }
+      },500);
+    },600);
+    
+    u.onend=()=>{if(checker)clearInterval(checker);clearTimeout(safety);done();};
+    u.onerror=()=>{if(checker)clearInterval(checker);clearTimeout(safety);done();};
+    speechSynthesis.speak(u);
+  });
+}
+
+function replay(el){
+  const text=el.parentElement.textContent.replace('🔊','').trim();
+  if(STATE!=='ready')return;
+  const lc=el.getAttribute('data-lc')||lang.c;
+  STATE='speaking';
+  disableBtns(true);
+  setSbar('speaking','🔊 Replay…');
+  speakAsync(text,lc).then(()=>{STATE='ready';disableBtns(false);setSbar('hidden','');});
+}
+
+// ═══ GUEST SCREEN ═══
+function guestTalk(){
+  if(STATE==='recording'){kill();STATE='ready';resetBtns();
+    document.getElementById('gMic').classList.remove('active');
+    document.getElementById('gState').textContent='';return;}
+  // If TTS is still playing, cancel it first
+  if(STATE==='speaking'){
+    if('speechSynthesis' in window) speechSynthesis.cancel();
+    STATE='ready';
+  }
+  if(STATE!=='ready')return;
+  
+  // If we have BroadcastChannel, tell reception to handle translation
+  // But recording happens here on guest screen
+  STATE='recording';
+  document.getElementById('gMic').classList.add('active');
+  document.getElementById('gMicLbl').textContent='Recording…';
+  document.getElementById('gState').textContent='🎤 Speak now…';
+  
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Use Chrome');STATE='ready';return;}
+  
+  kill();
+  rec=new SR();
+  rec.continuous=false;
+  rec.interimResults=false; // Guest: only final result
+  rec.lang=lang.s;
+  rec.maxAlternatives=1;
+  
+  let captured='';
+  rec.onresult=e=>{
+    for(let i=0;i<e.results.length;i++){
+      if(e.results[i].isFinal) captured+=e.results[i][0].transcript;
+    }
+  };
+  rec.onend=()=>{
+    rec=null;
+    document.getElementById('gMic').classList.remove('active');
+    document.getElementById('gMicLbl').textContent='Tap to speak · Toque para hablar';
+    if(captured){
+      document.getElementById('gState').textContent='⏳ Translating…';
+      if(key){
+        processText(captured,'g');
+      } else {
+        // Send text to reception for translation via BroadcastChannel
+        emit({t:'guestText',text:captured,lang:lang.c,langName:lang.n});
+        document.getElementById('gState').textContent='⏳ Sending to reception…';
+        STATE='ready'; // Reception will handle from here
+      }
+    } else {
+      STATE='ready';
+      document.getElementById('gState').textContent='';
+    }
+  };
+  rec.onerror=()=>{
+    rec=null;STATE='ready';
+    document.getElementById('gMic').classList.remove('active');
+    document.getElementById('gMicLbl').textContent='Tap to speak · Toque para hablar';
+    document.getElementById('gState').textContent='';
+  };
+  try{rec.start();}catch(e){STATE='ready';}
+}
+
+function showGuestMsg(d){
+  // Sync language from reception's selection
+  const matchLang=LL.find(l=>l.n===d.fromL||l.n===d.toL);
+  const guestLangMatch=LL.find(l=>l.n!==(d.who==='RECEPCIÓN'?'Español':d.fromL));
+  if(d.who==='RECEPCIÓN'){
+    // Reception spoke Spanish → guest language is toL
+    const gl=LL.find(l=>l.n===d.toL);
+    if(gl) lang=gl;
+  } else {
+    // Guest spoke → guest language is fromL
+    const gl=LL.find(l=>l.n===d.fromL);
+    if(gl) lang=gl;
+  }
+  
+  document.getElementById('gIdle').style.display='none';
+  const live=document.getElementById('gLive');live.classList.add('on');
+  document.getElementById('glWho').textContent=d.who;
+  document.getElementById('glSrc').textContent=d.src;
+  document.getElementById('glDst').textContent=d.dst;
+  document.getElementById('glInfo').textContent=d.fromL+' → '+d.toL;
+  // Log
+  const log=document.getElementById('gLog');log.classList.add('on');
+  const item=document.createElement('div');item.className='g-log-item';
+  item.innerHTML='<em>'+esc(d.src)+'</em> → '+esc(d.dst);
+  log.insertBefore(item,log.firstChild);
+  // Speak on guest ONLY for reception→guest translations
+  // Don't play guest's own message back to them in Spanish
+  if('speechSynthesis' in window && d.who==='RECEPCIÓN'){
+    STATE='speaking';
+    speechSynthesis.cancel();
+    if(speechSynthesis.paused) speechSynthesis.resume();
+    const u=new SpeechSynthesisUtterance(d.dst);u.lang=d.toC;u.rate=speed;
+    if(vc[d.toC]) u.voice=vc[d.toC];
+    else{const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith(d.toC));if(v)u.voice=v;}
+    u.onend=()=>{STATE='ready';};
+    u.onerror=()=>{STATE='ready';};
+    speechSynthesis.speak(u);
+    setTimeout(()=>{if(STATE==='speaking')STATE='ready';},Math.max(d.dst.length*200,8000));
+  }
+  // Update mic label based on context
+  if(d.who==='RECEPCIÓN'){
+    document.getElementById('gMicLbl').textContent='Tap to respond in '+lang.n;
+  } else {
+    document.getElementById('gMicLbl').textContent='Tap to speak in '+lang.n;
+  }
+  // Auto-hide after 20s
+  clearTimeout(guestHideT);
+  guestHideT=setTimeout(()=>{
+    document.getElementById('gIdle').style.display='';
+    document.getElementById('gLive').classList.remove('on');
+  },20000);
+}
+
+function showGuestState(state,label){
+  const el=document.getElementById('gState');
+  if(!el)return;
+  el.textContent=label;
+}
+
+// ═══ SETTINGS ═══
+function openSettings(){
+  kill();
+  document.getElementById('moBg').classList.add('on');
+  document.getElementById('kIn').value=key;
+  document.getElementById('spIn').value=speed;
+  document.getElementById('spLbl').textContent=speed+'x';
+  document.getElementById('idIn').value=idleSec;
+}
+function closeMo(){document.getElementById('moBg').classList.remove('on');}
+function saveMo(){
+  const k=document.getElementById('kIn').value.trim();
+  if(!k){toast('Ingrese una API key');return;}
+  key=k;localStorage.setItem('hlv_k',k);
+  speed=parseFloat(document.getElementById('spIn').value);localStorage.setItem('hlv_sp',speed);
+  idleSec=parseInt(document.getElementById('idIn').value)||90;localStorage.setItem('hlv_idle',idleSec);
+  closeMo();toast('✓ Guardado');resetIdle();
+}
+function clearAll(){
+  if(!confirm('¿Borrar todo?'))return;
+  ['hlv_k','hlv_sp','hlv_idle','hlv_s10'].forEach(k=>localStorage.removeItem(k));
+  kill();if('speechSynthesis' in window)speechSynthesis.cancel();location.reload();
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000);}
+</script>
+</body>
+</html>
